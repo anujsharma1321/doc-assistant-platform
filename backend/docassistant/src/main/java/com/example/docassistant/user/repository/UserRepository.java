@@ -3,6 +3,7 @@ package com.example.docassistant.user.repository;
 import com.example.docassistant.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface UserRepository
@@ -11,4 +12,5 @@ public interface UserRepository
     boolean existsByEmail(String email);
 
     boolean existsByCompanyIdAndEmail(UUID companyId, String email);
+    Optional<User> findByEmailIgnoreCase(String email);
 }
