@@ -1,7 +1,7 @@
 package com.example.docassistant.user.security;
 
 import com.example.docassistant.user.entity.User;
-import com.example.docassistant.user.entity.Role;
+import com.example.docassistant.user.enums.Role;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
