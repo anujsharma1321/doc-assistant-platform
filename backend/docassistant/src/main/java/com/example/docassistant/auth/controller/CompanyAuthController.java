@@ -1,9 +1,6 @@
 package com.example.docassistant.auth.controller;
 
-import com.example.docassistant.auth.dto.CompanyRegistrationRequest;
-import com.example.docassistant.auth.dto.CompanyRegistrationResponse;
-import com.example.docassistant.auth.dto.LoginRequest;
-import com.example.docassistant.auth.dto.LoginResponse;
+import com.example.docassistant.auth.dto.*;
 import com.example.docassistant.auth.service.CompanyRegistrationService;
 
 import com.example.docassistant.user.security.UserPrincipal;
@@ -19,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -94,6 +92,21 @@ public class CompanyAuthController {
     @GetMapping("/csrf")
     public CsrfToken csrf(CsrfToken csrfToken) {
         return csrfToken;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        CurrentUserResponse response = new CurrentUserResponse(
+                principal.getId(),
+                principal.getCompanyId(),
+                principal.getFullName(),
+                principal.getUsername(),
+                principal.getRole().name()
+        );
+
+        return ResponseEntity.ok(response);
     }
 
 }
