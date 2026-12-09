@@ -1,5 +1,7 @@
 package com.example.docassistant.common;
 
+import com.example.docassistant.common.exception.FileStorageException;
+import com.example.docassistant.common.exception.ResourceNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import org.springframework.http.HttpStatus;
@@ -53,4 +55,20 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(Map.of("message", message));
     }
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<?> handleNotFound(
+            ResourceNotFoundException ex) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(FileStorageException.class)
+    public ResponseEntity<?> handleStorageException(
+            FileStorageException ex) {
+
+        return ResponseEntity.internalServerError()
+                .body("Unable to store the uploaded file");
+    }
+
 }
