@@ -1,4 +1,4 @@
-package com.example.docassistant.document;
+package com.example.docassistant.document.controller;
 
 import com.example.docassistant.document.dto.DocumentUploadResponse;
 import com.example.docassistant.document.service.DocumentService;
