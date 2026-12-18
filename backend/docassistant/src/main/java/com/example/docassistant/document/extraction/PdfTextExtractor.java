@@ -10,8 +10,14 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 @Component
-public class PdfTextExtractor {
+public class PdfTextExtractor implements DocumentTextExtractor {
 
+    @Override
+    public boolean supports(String filename) {
+        return filename.toLowerCase().endsWith(".pdf");
+    }
+
+    @Override
     public String extract(Path filePath) throws IOException {
 
         try (PDDocument document = Loader.loadPDF(filePath.toFile())) {

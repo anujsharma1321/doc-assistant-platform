@@ -3,6 +3,7 @@ package com.example.docassistant.document.service;
 import com.example.docassistant.document.entity.Document;
 import com.example.docassistant.document.entity.DocumentContent;
 import com.example.docassistant.document.enums.DocumentStatus;
+import com.example.docassistant.document.extraction.DocumentTextExtractor;
 import com.example.docassistant.document.extraction.PdfTextExtractor;
 import com.example.docassistant.document.extraction.TxtTextExtractor;
 import com.example.docassistant.document.repository.DocumentContentRepository;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -29,9 +31,7 @@ public class DocumentProcessingService {
     private final DocumentRepository documentRepository;
     private final DocumentContentRepository contentRepository;
     private final FileStorageService fileStorageService;
-
-    private final PdfTextExtractor pdfTextExtractor;
-    private final TxtTextExtractor txtTextExtractor;
+    private final List<DocumentTextExtractor> extractors;
 
     @Transactional
     public void processDocument(UUID documentId, UUID companyId) {
@@ -54,10 +54,18 @@ public class DocumentProcessingService {
                     document.getStorageKey()
             );
 
-            String filename = document.getOriginalFilename()
-                    .toLowerCase(Locale.ROOT);
+            String filename = document.getOriginalFilename();
 
-            String extractedText;
+            DocumentTextExtractor extractor = extractors.stream()
+                    .filter(item -> item.supports(filename))
+                    .findFirst()
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "Unsupported document format"
+                            ));
+
+            String extractedText = extractor.extract(filePath).trim();
+           /* String extractedText;
 
             if (filename.endsWith(".pdf")) {
                 extractedText = pdfTextExtractor.extract(filePath);
@@ -69,7 +77,7 @@ public class DocumentProcessingService {
             }
 
             extractedText = extractedText.trim();
-
+                */
             if (extractedText.isBlank()) {
                 throw new IllegalArgumentException(
                         "No readable text found in document");

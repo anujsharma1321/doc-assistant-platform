@@ -9,7 +9,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Component
-public class TxtTextExtractor {
+public class TxtTextExtractor implements DocumentTextExtractor {
+
+    @Override
+    public boolean supports(String filename) {
+        return filename.toLowerCase().endsWith(".txt");
+    }
 
     public String extract(Path filePath) throws IOException {
         return Files.readString(filePath, StandardCharsets.UTF_8);
